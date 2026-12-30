@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pen">#1F3BFF</color>
+    <color name="marker">#FFD23D</color>
+    <!-- The page colour in style.css, so the app opens without a flash. -->
+    <color name="paper">#FFFFFF</color>
+</resources>

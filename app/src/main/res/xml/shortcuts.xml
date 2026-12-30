@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="speak"
+        android:enabled="true"
+        android:icon="@drawable/ic_mic_shortcut"
+        android:shortcutShortLabel="@string/speak_note">
+        <intent
+            android:action="com.quicknotes.app.SPEAK"
+            android:targetClass="com.quicknotes.app.MainActivity"
+            android:targetPackage="com.quicknotes.app" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="remind"
+        android:enabled="true"
+        android:icon="@drawable/ic_bell_shortcut"
+        android:shortcutShortLabel="@string/remind_me">
+        <intent
+            android:action="com.quicknotes.app.REMIND"
+            android:targetClass="com.quicknotes.app.MainActivity"
+            android:targetPackage="com.quicknotes.app" />
+    </shortcut>
+</shortcuts>

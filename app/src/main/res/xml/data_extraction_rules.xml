@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google allows 25 MB for backups. Pictures and recordings would fill that and stop the notes being backed up too. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="media" />
+    </cloud-backup>
+</data-extraction-rules>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quick Notes</string>
+    <string name="speak_note">Speak a note</string>
+    <string name="remind_me">Remind me</string>
+    <string name="your_page">Your note</string>
+
+    <string name="done">Done</string>
+    <string name="in_an_hour">In 1 hour</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_classes">Classes</string>
+    <string name="class_at">%1$s at %2$s</string>
+    <string name="class_soon">Your class starts soon</string>
+    <string name="class_started">Your class has started</string>
+    <string name="start_notes">Start notes</string>
+    <string name="try_title">Reminders work</string>
+    <string name="try_text">Your notes and classes can reach you like this, also when the app is closed.</string>
+
+    <string name="no_pdf_app">No app on this phone opens PDFs. The file is in Downloads.</string>
+    <string name="late_reminders">Your phone may show reminders up to an hour late. To get them on time, allow Quick Notes to set alarms.</string>
+    <string name="make_exact">Allow</string>
+    <string name="old_browser">Quick Notes needs a newer “Android System WebView” to look right. You can update it in the Play Store.</string>
+    <string name="update">Update</string>
+    <string name="not_now">Not now</string>
+</resources>

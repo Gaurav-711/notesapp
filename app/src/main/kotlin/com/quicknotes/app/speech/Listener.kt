@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import java.util.Locale
 
 enum class SpeechStop { SILENCE, OFFLINE, NOT_ALLOWED, LANGUAGE, FAILED }
 
@@ -29,7 +28,7 @@ interface SpeechEvents {
 interface Listener {
     val available: Boolean
 
-    /** Listens in a language such as "hi-IN". Empty means the phone should tell the person's languages apart. */
+    /** Listens in a language such as "hi-IN". */
     fun start(language: String, events: SpeechEvents)
     fun stop()
 }
@@ -43,9 +42,8 @@ class PhoneListener(private val context: Context) : Listener {
 
     override val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
 
-    override fun start(language: String, events: SpeechEvents) = start(speechRequest(language), events)
-
-    private fun start(request: Intent, events: SpeechEvents) {
+    override fun start(language: String, events: SpeechEvents) {
+        val request = speechRequest(language)
         stop()
         recognizer = SpeechRecognizer.createSpeechRecognizer(context).also {
             it.setRecognitionListener(Turns(it, request, events))
@@ -85,9 +83,6 @@ class PhoneListener(private val context: Context) : Listener {
             if (!current) return
             if (hearing.isNotBlank()) events.onHeard(hearing) // Never lose words that were already on screen.
             hearing = ""
-            // This phone cannot listen for several languages at once, so listen in its own.
-            val refused = error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
-            if (refused && request.hasExtra(MORE_LANGUAGES)) return start(plainRequest(), events)
             end(
                 when (error) {
                     SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SpeechStop.SILENCE
@@ -115,33 +110,12 @@ class PhoneListener(private val context: Context) : Listener {
     }
 }
 
-/** An older name that Google's speech service reads. It is not part of Android's own list. */
-internal const val MORE_LANGUAGES = "android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES"
-
-/** The languages the app listens for when none was chosen, besides the phone's own. */
-private val USUAL = listOf("en-IN", "hi-IN", "bn-IN")
-
-private fun plainRequest() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+internal fun speechRequest(language: String): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
     .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
     .apply {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
         }
     }
-
-internal fun speechRequest(language: String): Intent {
-    if (language.isNotEmpty()) return plainRequest().putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
-    val own = Locale.getDefault().toLanguageTag()
-    val all = ArrayList((listOf(own) + USUAL).distinct())
-    return plainRequest()
-        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, own)
-        .putExtra(MORE_LANGUAGES, all.drop(1).toTypedArray())
-        .apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                // Waiting until it is sure keeps English words from turning into Hindi ones.
-                putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_HIGH_PRECISION)
-                putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, all)
-            }
-        }
-}

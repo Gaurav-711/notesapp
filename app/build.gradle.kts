@@ -14,8 +14,8 @@ android {
         applicationId = "com.quicknotes.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0"
+        versionCode = 11
+        versionName = "1.1"
     }
 
     // The key stays out of git. Without it a release build comes out unsigned.

@@ -76,7 +76,7 @@ function show(p,changed,lostBook){
 const hear={};let started=null;
 const WHY=PC?{denied:'The microphone is off for Quick Notes. Allow it beside the address of this page.',offline:'Speech needs the internet. Your words so far are kept.',language:'This browser cannot listen in this language yet.',failed:'Listening stopped. Click the microphone to carry on.'}:{denied:'The microphone is off for Quick Notes. You can allow it in your phone settings.',offline:'Speech needs the internet on this phone. Your words so far are kept.',language:'Your phone cannot listen in this language yet. You can add it in the settings of Speech Recognition by Google.',failed:'Listening stopped. Tap the microphone to carry on.'};
 window.claude={use:async n=>n!=='dictation'||!Phone.canListen()?null:{
-  start:()=>new Promise((y,n)=>{started={y,n};Phone.listen(st.look.tongue||'')}),stop:async()=>Phone.stopListening(),onPartial:f=>hear.p=f,onFinal:f=>hear.f=f,onState:f=>hear.s=f}};
+  start:()=>new Promise((y,n)=>{started={y,n};Phone.listen(tongue())}),stop:async()=>Phone.stopListening(),onPartial:f=>hear.p=f,onFinal:f=>hear.f=f,onState:f=>hear.s=f}};
 
 /* ---- what the phone says ---- */
 const go1=w=>{const[k,id]=(w||'').split(/:(.*)/),b=(k==='book'||k==='class')&&state?.books.find(b=>b.id===id);if(b){if(!$('sheet').hidden)shut();blur();if(k==='class'){book=st.books.indexOf(b);startNotes(b)}else notebook(st.books.indexOf(b));return}if(w==='speak'||w==='remind'){if(!$('sheet').hidden)shut();if(app.dataset.screen!=='home'){blur();home();go('home')}w==='remind'?remindSheet():capture(true)}else if(w?.startsWith('open:')){const p=state?.pages.find(p=>p.id===w.slice(5));if(p&&!(page===p&&app.dataset.screen==='editor')){if(!$('sheet').hidden)shut();edit(p.id)}}};

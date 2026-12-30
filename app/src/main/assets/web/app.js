@@ -64,12 +64,9 @@ function cutOut(src){
   for(let i=0;i<48;i++){const g=i/48*6.2832;x.drawImage(art,Math.cos(g)*pad,Math.sin(g)*pad)}
   x.globalCompositeOperation='source-in';x.fillStyle='#fff';x.fillRect(0,0,Q,Q);x.globalCompositeOperation='source-over';x.drawImage(art,0,0);return o.toDataURL('image/png');
 }
-async function starters(){
-  for(const [id,[f,svg]] of Object.entries(STARTERS)){if(st.stickers[id])continue;
-    const im=new Image;im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="-14 -14 268 268">${svg}</svg>`);
-    try{await im.decode()}catch{continue}
-    const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage(im,0,0);st.stickers[id]={f,src:cutOut(c)}}
-}
+// The stickers that come with the app are not kept with the notes, only the ones people make.
+const STARTERS=Object.assign({},...Object.values(STICKERS));
+const starters=()=>{for(const[id,[f]]of Object.entries(STARTERS))st.stickers[id]={f,src:`art/stickers/${id}.webp`}};
 // Light moves across shiny stickers as you move, tilt or scroll.
 const shine=(x,y)=>{const s=document.documentElement.style;s.setProperty('--sx',x*100+'%');s.setProperty('--sy',y*100+'%')};
 addEventListener('pointermove',e=>{if(app.dataset.screen==='editor'&&e.buttons&&tool==='pen')return;shine(e.clientX/innerWidth,e.clientY/innerHeight)},{passive:true});
@@ -191,26 +188,17 @@ async function keepPhoto(f){
 /* ---- speaking ---- */
 // Whoever is listening gets the words: the quick note, or a page.
 let ear=null,sink=null,lastPart='';
-// The languages to speak in. Each is written in its own letters. "Any language" lets the phone tell them apart.
-const TONGUES=[['','Any language'],['en-IN','English'],['hi-IN','हिन्दी'],['bn-IN','বাংলা'],['mr-IN','मराठी'],['gu-IN','ગુજરાતી'],['pa-Guru-IN','ਪੰਜਾਬੀ'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['kn-IN','ಕನ್ನಡ'],['ml-IN','മലയാളം'],['ur-IN','اردو']];
-const tongueHtml=()=>window.Phone?.listen?`<select class="chip lang" aria-label="Language you speak">${TONGUES.map(([k,n])=>`<option value="${k}" ${k===(st.look.tongue||'')?'selected':''}>${n}</option>`).join('')}</select>`:'';
+// The languages to speak in. Each is written in its own letters.
+const TONGUES=[['en-IN','English'],['hi-IN','हिन्दी'],['bn-IN','বাংলা'],['mr-IN','मराठी'],['gu-IN','ગુજરાતી'],['pa-Guru-IN','ਪੰਜਾਬੀ'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['kn-IN','ಕನ್ನಡ'],['ml-IN','മലയാളം'],['ur-IN','اردو']];
+// Until someone picks one, it is the language of the device, or English when that is not in the list.
+const tongue=()=>{const has=k=>TONGUES.some(x=>x[0]===k);if(has(st.look.tongue))return st.look.tongue;const own=(navigator.language||'').split('-')[0];return TONGUES.find(x=>x[0].split('-')[0]===own)?.[0]||'en-IN'};
+const tongueHtml=()=>window.Phone?.listen?`<select class="chip lang" aria-label="Language you speak">${TONGUES.map(([k,n])=>`<option value="${k}" ${k===tongue()?'selected':''}>${n}</option>`).join('')}</select>`:'';
 function setTongue(k){
   st.look.tongue=k;keep();for(const s of document.querySelectorAll('.lang'))s.value=k;
   // Words that are still being heard are kept, and listening goes on in the new language.
   if(sink){if(lastPart){sink.put(asked(lastPart),1);lastPart=''}ear.start().catch(()=>{})}
 }
 document.addEventListener('change',e=>{if(e.target.matches?.('.lang'))setTongue(e.target.value)});
-/* Phones that cannot tell languages apart write Hindi and Bengali in English letters. These are words that give it away. */
-const GIVES={'hi-IN':'hai hain hoon tha thi mujhe mera meri mere tum aap hum kya kyun kyon kaise kahan kaun nahi nahin aur lekin kyunki karna karo kar raha rahi rahe hota hoti hote wala wali yeh woh usne isko usko abhi bahut accha acha theek kal aaj chahiye kuch sab matlab phir gaya gayi jaise jab tab ka ke ki ko se mein',
- 'bn-IN':'ami amar amake tumi tomar tomake apni apnar amra tara eta ota keno kothay kokhon kemon kibhabe bhalo khub ache achhe achi nei korbo korchi korte kore hobe hoy hoyeche jabo jacchi ekta ekhon tokhon kichu kintu ebong ar na ki er'};
-const WEAK=new Set('ka ke ki ko se mein kar tab ar na er sab hum tum kal tara'.split(' '));
-function tongueOf(t){
-  const w=t.toLowerCase().match(/[a-z]+/g)||[];if(/[^\u0000-\u024f\u2000-\u206f]/.test(t))return'';let best='',top=0;
-  for(const k in GIVES){const l=new Set(GIVES[k].split(' ')),hit=w.filter(x=>l.has(x)),sure=new Set(hit.filter(x=>!WEAK.has(x))).size;if(sure>=2&&hit.length>=w.length*.35&&sure>top){top=sure;best=k}}return best;
-}
-function hearTongue(t){
-  if(st.look.tongue||!window.Phone?.listen)return;const k=tongueOf(t);if(!k)return;setTongue(k);toast('Now writing in '+TONGUES.find(x=>x[0]===k)[1],'Undo',()=>setTongue('en-IN'));
-}
 /* A spoken question gets its question mark when the phone leaves it out. */
 const AUX="(?:is|are|was|were|am|do|does|did|can|could|will|would|should|shall|may|might|must|has|have|had|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|couldn't|won't|wouldn't|shouldn't|hasn't|haven't)",WHO='(?:i|you|he|she|it|we|they|this|that|these|those|there|anyone|anybody|someone|somebody|everyone|everybody)',OWN='(?:the|a|an|my|your|his|her|our|their|its|any|all|some)';
 const ASKS=new RegExp(`^(?:${[`what(?:'s| ${AUX}\\b| about\\b| if\\b| kind\\b| type\\b| time\\b| happens\\b| happened\\b| \\w+ ${AUX}\\b)`,`(?:who|whose|whom)(?:'s)?\\b`,`why\\b`,`(?:when|where|how)(?:'s| ${AUX}\\b)`,`how (?:many|much|long|far|old|often|big|come|about|\\w+ ${AUX})\\b`,`which (?:one|of|${AUX}|\\w+ ${AUX})\\b`,`(?:is|are|was|were|isn't|aren't|wasn't|weren't) (?:${WHO}|${OWN})\\b`,`(?:do|does|did|can|could|will|would|should|shall|may|has|have|am|don't|doesn't|didn't|can't|couldn't|won't|wouldn't|shouldn't|hasn't|haven't) ${WHO}\\b`,`(?:does|did|can|could|will|would|should|has) ${OWN}\\b`].join('|')})|\\b(?:isn't|aren't|don't|doesn't|didn't|won't|can't) (?:it|you|they|he|she|we|i)$`,'i');
@@ -218,12 +206,12 @@ const ASKS2=/(?:^|[\s,])(?:क्या|क्यों|क्यूँ|क्�
 function asked(t){
   const s=t.trim(),end=s.match(/[.!?।؟]+$/)?.[0]||'';if(!s||/[!?؟]/.test(end))return t;const body=s.slice(0,s.length-end.length).trim(),last=body.split(/[.!?।]\s+/).at(-1).replace(/\u2019/g,"'").replace(/^(?:(?:and|but|so|ok|okay|hey|then|also|well|please|now|hello|hi|sir|madam|ma'am)[ ,]+)+/i,'');
   // Marathi "का" asks only at the end. In Hindi it means "of".
-  const m=last.match(ASKS2),yes=ASKS.test(last)||m&&(!/काय|कसे|कसा|कशी|कुठे|कधी|का$/.test(m[0])||ONLYMR.test(last)&&(st.look.tongue==='mr-IN'||!/का$/.test(last)));
+  const m=last.match(ASKS2),yes=ASKS.test(last)||m&&(!/काय|कसे|कसा|कशी|कुठे|कधी|का$/.test(m[0])||ONLYMR.test(last)&&(tongue()==='mr-IN'||!/का$/.test(last)));
   return yes?body+'?':t;
 }
 const hush=()=>{if(sink){const s=sink;sink=null;try{ear?.stop?.()?.catch?.(()=>{})}catch{}s.end?.()}};
 function listen(s){if(!ear)return false;hush();sink=s;ear.start().catch(()=>{if(sink===s){sink=null;s.end?.('The microphone did not start. You can use the one on your keyboard.')}});return true}
-(async()=>{const d=await window.claude?.use?.('dictation').catch(()=>null);if(!d)return;ear=d;d.onPartial(({text})=>{lastPart=text;sink?.put(text)});d.onFinal(({text})=>{if(!sink)return;lastPart='';sink.put(asked(text),1);hearTongue(text)});d.onState(({state})=>{if(state==='idle'&&sink){const s=sink;sink=null;s.end?.()}})})();
+(async()=>{const d=await window.claude?.use?.('dictation').catch(()=>null);if(!d)return;ear=d;d.onPartial(({text})=>{lastPart=text;sink?.put(text)});d.onFinal(({text})=>{if(!sink)return;lastPart='';sink.put(asked(text),1)});d.onState(({state})=>{if(state==='idle'&&sink){const s=sink;sink=null;s.end?.()}})})();
 
 /* ---- quick capture ---- */
 // What is left of "Remind me to call Mum at 5" once the asking and the time are taken out.

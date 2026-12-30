@@ -186,9 +186,11 @@ h1{margin:0;font-size:calc(22px*var(--fs));line-height:1.1;font-weight:700;font-
 .papers button{font-weight:650;font-size:calc(15px*var(--fs))}.papers .page{width:auto;height:112px;border-radius:18px;margin-bottom:7px;box-shadow:0 0 0 1px light-dark(#1b122026,transparent)}
 .pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .pics button{aspect-ratio:1;border-radius:20px;overflow:hidden}.pics img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
-.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
-.tray button{aspect-ratio:1;display:grid;place-items:center;transition:transform .3s var(--ease)}.tray button:active{transform:scale(1.15) rotate(-6deg)}.tray .stk{width:88%}.stk>img{display:block;width:100%}
-.tray .make{border-radius:28px;background:var(--a);color:var(--ona);font-weight:700;align-content:center;gap:6px}
+.making{display:grid;grid-template-columns:1fr 1fr;gap:10px}.making button{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:27px;background:var(--a);color:var(--ona);font-weight:700;font-size:calc(16px*var(--fs));transition:transform .3s var(--ease)}.making button:active{transform:scale(.96)}.making svg{width:22px;height:22px}
+.groups{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -20px 16px;padding:0 20px}.groups::-webkit-scrollbar{display:none}
+/* Tall enough for three rows, so the sheet stays still between groups. */
+.tray{--c:calc((min(100vw,520px) - 70px)/4);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start;min-height:calc(var(--c)*3 + 20px)}
+.tray button{aspect-ratio:1;display:grid;place-items:center;transition:transform .3s var(--ease);animation:rise .32s var(--ease) calc(var(--i)*18ms) backwards}.tray button:active{transform:scale(1.15) rotate(-6deg)}.tray .stk{width:94%}.stk>img{display:block;width:100%}
 #sheet .pill{width:100%;margin:16px 0 0}
 #quick{width:100%;border:0;background:none;outline:0;resize:none;font:650 calc(27px*var(--fs))/1.22 var(--ff),"Mona Sans",sans-serif;letter-spacing:-.025em;color:var(--ink);min-height:112px;padding:0}
 #quick::placeholder{color:var(--soft);opacity:1}

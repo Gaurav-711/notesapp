@@ -21,6 +21,7 @@ Open this folder in Android Studio and press Run. Or, with a Java 17+ JDK and th
 | Folder | What it holds |
 | --- | --- |
 | `app/src/main/assets/web` | Every screen: the pages, notebooks, stickers, papers and lettering. The PC version uses the same files. `sync.js` keeps devices the same, `account.js` is signing in. |
+| `stickers` | The drawings of the stickers that come with the app. `node stickers/make.cjs` makes their pictures (needs Playwright). |
 | `pc` | What only the PC version needs. `python3 pc/build.py` puts the whole site in `pc/site`. |
 | `app/.../MainActivity` | Shows those screens and gives them the phone's microphone, camera and photos |
 | `app/.../PhoneBridge` | What the screens can ask of the phone. `assets/web/phone.js` is the other half. |

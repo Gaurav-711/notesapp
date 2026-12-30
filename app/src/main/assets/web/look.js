@@ -58,7 +58,7 @@ const newBook=()=>{$('sheet').style.animation='';coverSheet()};
 
 /* ---- start ---- */
 (async()=>{
-  await load();await starters();wear();if(FONT[st.look.letter])face=st.look.letter;
+  await load();starters();wear();if(FONT[st.look.letter])face=st.look.letter;
   // Line heights are measured from the real fonts, so wait a moment for them.
   await Promise.race([Promise.all(Object.values(FONT).map(f=>document.fonts.load(f,'Hg').catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);tall={};
   document.fonts.ready.then(()=>{tall={}});for(const f of['700 20px Kalam','800 20px "Mona Sans"','900 20px "Mona Sans"','italic 560 20px "Mona Sans"','700 20px "Courier Prime"','italic 400 20px "Courier Prime"',...['Carlito','Tinos','DINish'].flatMap(n=>['700 20px '+n,'italic 400 20px '+n])])document.fonts.load(f,'Hg').catch(()=>{});

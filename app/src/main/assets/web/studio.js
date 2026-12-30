@@ -1,9 +1,14 @@
 /* Sticker book, and the studio where stickers are drawn or cut out of a photo. */
+// Stickers are shown one group at a time. People's own come first once they have any.
+let trayOf='';
 function tray(){
-  const inPage=app.dataset.screen==='editor',ids=Object.keys(st.stickers).filter(k=>!st.stickers[k].hide).reverse();
-  const s=sheet(`<h2>Your stickers</h2>${inPage?'':'<p>Open a note to stick these on it.</p>'}<div class="tray"><button class="make" id="mkS">${icon(PEN.pen)}Draw one</button><button class="make" id="cutS" style="background:var(--g);color:var(--on)">${icon(SEL.cut[1])}Cut a photo</button>${ids.map(k=>`<button data-k="${k}" aria-label="Sticker">${stk(k)}</button>`).join('')}</div>`);
+  const inPage=app.dataset.screen==='editor',own=Object.keys(st.stickers).filter(k=>!STARTERS[k]&&!st.stickers[k].hide).reverse(),sets={...(own.length?{Yours:own}:{}),...Object.fromEntries(Object.entries(STICKERS).map(([k,v])=>[k,Object.keys(v)]))};
+  if(!sets[trayOf])trayOf=Object.keys(sets)[0];
+  const s=sheet(`<h2>Stickers</h2>${inPage?'':'<p>Open a note to stick these on it.</p>'}<div class="making"><button id="mkS">${icon(PEN.pen)}Draw one</button><button id="cutS" style="background:var(--g);color:var(--on)">${icon(SEL.cut[1])}Cut a photo</button></div><div class="groups">${Object.keys(sets).map(k=>`<button class="chip" data-g="${k}">${k}</button>`).join('')}</div><div class="tray"></div>`),box=s.querySelector('.tray');
+  const fill=()=>{for(const b of s.querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g===trayOf);box.innerHTML=sets[trayOf].map((k,i)=>`<button data-k="${k}" aria-label="${STARTERS[k]?.[1]||'Your sticker'}" style="--i:${Math.min(i,11)}">${stk(k)}</button>`).join('')};fill();
+  s.querySelector('.groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g===trayOf)return;trayOf=b.dataset.g;fill();b.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest',inline:'center'})};
   $('mkS').onclick=()=>{shut();studio()};$('cutS').onclick=()=>{shut();studio(true)};
-  s.querySelector('.tray').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!inPage)return toast('Open a note, then tap Sticker');shut();drop({t:'stk',s:b.dataset.k,w:112,h:112,r:Math.random()*16-8,...centre(112,112)})};
+  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(!inPage)return toast('Open a note, then tap Sticker');shut();drop({t:'stk',s:b.dataset.k,w:112,h:112,r:Math.random()*16-8,...centre(112,112)})};
 }
 $('toBook').onclick=tray;
 
@@ -73,7 +78,7 @@ pad.onpointerup=pad.onpointercancel=()=>{if(!cur)return;const c=cur;cur=null;if(
 $('stUndo').onclick=()=>{if($('peel').hidden){sk.pop();redraw()}};
 $('stBack').onclick=()=>go(from);
 $('cut').onclick=()=>{
-  if(!$('peel').hidden){const id=$('peel').dataset.id;go(from);if(from==='editor')drop({t:'stk',s:id,w:150,h:150,r:-5,...centre(150,150)});else{tray();toast('Saved to your stickers')}return}
+  if(!$('peel').hidden){const id=$('peel').dataset.id;go(from);if(from==='editor')drop({t:'stk',s:id,w:150,h:150,r:-5,...centre(150,150)});else{trayOf='Yours';tray();toast('Saved to your stickers')}return}
   const c=canvas(800),x=c.getContext('2d');x.drawImage(mode==='photo'?ph:pad,40,40);if(mode==='photo'){x.globalCompositeOperation='destination-in';x.drawImage(maskNow(),40,40)}
   const src=cutOut(c);if(!src)return toast(mode==='photo'?'Draw around the part you want first':'Draw something first');
   const id='m'+uid();st.stickers[id]={f:sf,src};keep();$('peel').dataset.id=id;$('peel').innerHTML=stk(id);$('peel').hidden=false;px.clearRect(0,0,Z,Z);$('cut').textContent=from==='editor'?'Stick it on the note':'Save to my stickers';$('stUndo').disabled=true;
